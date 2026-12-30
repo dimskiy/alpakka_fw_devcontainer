@@ -1,0 +1,86 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "1. Build main firmware",
+            "type": "shell",
+            "command": "DEVICE=${input:alpakkaTarget} make",
+            "options": {
+                "cwd": "${workspaceFolder}/alpakka_firmware"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "Build ESP-LLAMA (esp_llama)",
+            "type": "shell",
+            "command": "if ! command -v idf.py >/dev/null 2>&1; then if [ -f /opt/esp/idf/export.sh ]; then export IDF_TOOLS_PATH=/opt/esp && . /opt/esp/idf/export.sh; elif [ -f esp-idf/export.sh ]; then . ./esp-idf/export.sh; fi; fi && idf.py build && make binpack",
+            "options": {
+                "cwd": "${workspaceFolder}/esp_llama"
+            },
+            "group": "build",
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "2. Build radio firmware",
+            "type": "shell",
+            "dependsOn": [
+                "Build ESP-LLAMA (esp_llama)"
+            ],
+            "dependsOrder": "sequence",
+            "command": "DEVICE=llama make",
+            "options": {
+                "cwd": "${workspaceFolder}/alpakka_firmware"
+            },
+            "group": "build",
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "Clean Alpakka Firmware",
+            "type": "shell",
+            "command": "make clean",
+            "options": {
+                "cwd": "${workspaceFolder}/alpakka_firmware"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Clean Radio Firmware (ESP-LLAMA)",
+            "type": "shell",
+            "command": "rm -rf build",
+            "options": {
+                "cwd": "${workspaceFolder}/esp_llama"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Clean All Firmware",
+            "dependsOn": [
+                "Clean Alpakka Firmware",
+                "Clean Radio Firmware (ESP-LLAMA)"
+            ],
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "alpakkaTarget",
+            "type": "pickString",
+            "description": "Select Alpakka firmware target",
+            "options": [
+                {
+                    "label": "Controller (alpakka_v1)",
+                    "value": "alpakka_v1"
+                },
+                {
+                    "label": "Dongle (dongle)",
+                    "value": "dongle"
+                }
+            ],
+            "default": "alpakka_v1"
+        }
+    ]
+}
