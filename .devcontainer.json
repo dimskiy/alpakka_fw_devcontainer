@@ -1,0 +1,41 @@
+{
+  "name": "Alpakka (Pico + ESP-IDF)",
+  "build": {
+    "dockerfile": "Containerfile"
+  },
+  "remoteUser": "vscode",
+  "updateRemoteUserUID": false,
+  "runArgs": [
+    "--userns=keep-id:uid=1000,gid=1000",
+    "--security-opt=label=disable",
+    "--volume=/dev:/dev:rslave",
+    "--mount=type=devpts,destination=/dev/pts"
+  ],
+  "mounts": [
+    "source=alpakka-claude,target=/home/vscode/.claude,type=volume",
+    "source=alpakka-gemini,target=/home/vscode/.gemini,type=volume",
+    "source=alpakka-espressif,target=/home/vscode/.espressif,type=volume",
+    "source=alpakka-ccache,target=/home/vscode/.cache/ccache,type=volume"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "AGY_CLI_FORCE_FILE_TOKEN_STORAGE": "true"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "Google.google-antigravity",
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "ms-vscode.makefile-tools",
+        "ms-python.python",
+        "marus25.cortex-debug"
+      ],
+      "settings": {
+        "cmake.configureOnOpen": false,
+        "makefile.configureOnOpen": false
+      }
+    }
+  }
+}
